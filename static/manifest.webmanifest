@@ -1,7 +1,7 @@
 {
-  "name": "台州椒江麻将",
-  "short_name": "椒江麻将",
-  "description": "台州椒江麻将，四人联机，可以加电脑",
+  "name": "KY 麻将",
+  "short_name": "KY Mahjong",
+  "description": "KY Mahjong，四人联机，可以加电脑",
   "lang": "zh-CN",
   "start_url": "/",
   "scope": "/",
