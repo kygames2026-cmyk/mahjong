@@ -8,13 +8,13 @@ type Lang = 'zh' | 'en';
 
 const TXT = {
   zh: {
-    title: '五局小赛 · 成绩单', seal: '终局', brand: '台州麻将', me: '我', friend: '牌友', bot: '电脑',
+    title: '五局小赛 · 成绩单', seal: '终局', brand: 'KY 麻将', me: '我', friend: '牌友', bot: '电脑',
     rankPre: '第', rankPost: '名', tie: '并列', total: '总分', round: '第{n}局', standings: '全桌排名',
     wins: '胡牌 {n} 次', best: '单局最佳 {v}', marks: '本赛之最', hBest: '最高单局', hStreak: '最长连庄', hComeback: '最大逆转',
     streakV: '{n} 局', more: '等{n}人', trail: '逐局',
   },
   en: {
-    title: 'Five-Round Match', seal: 'FINAL', brand: 'Taizhou Mahjong', me: 'Me', friend: 'Friend', bot: 'Bot',
+    title: 'Five-Round Match', seal: 'FINAL', brand: 'KY Mahjong', me: 'Me', friend: 'Friend', bot: 'Bot',
     rankPre: 'No.', rankPost: '', tie: 'tied', total: 'Total', round: 'R{n}', standings: 'Standings',
     wins: 'Wins {n}', best: 'Best round {v}', marks: 'Highlights', hBest: 'Best round', hStreak: 'Longest streak', hComeback: 'Biggest comeback',
     streakV: '{n} rounds', more: '+{n} more', trail: 'Rounds',
