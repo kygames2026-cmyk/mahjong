@@ -94,8 +94,8 @@ writeFileSync(out + 'index.html', `<!doctype html>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="椒江麻将">
-<title>台州椒江麻将</title>
+<meta name="apple-mobile-web-app-title" content="KY Mahjong">
+<title>KY Mahjong</title>
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=trio">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/mahjong.svg?v=trio">
 ${EARLY_WS}<link rel="manifest" href="manifest.webmanifest">
