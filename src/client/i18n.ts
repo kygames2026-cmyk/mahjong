@@ -4,7 +4,7 @@ import { EMOTES, MEMORY_FIRST, PHRASES, PHRASES_EN, memoryPhrase } from '../engi
 export type Lang = 'zh' | 'en';
 
 const zh = {
-  title: '台州椒江麻将',
+  title: 'KY 麻将',
   langToggle: 'English',
   langToggleAria: 'English · 切换到英文',
   nickname: '昵称',
@@ -245,7 +245,7 @@ const zh = {
 export type Key = keyof typeof zh;
 
 const en: Record<Key, string> = {
-  title: 'Taizhou Jiaojiang Mahjong',
+  title: 'KY Mahjong',
   langToggle: 'Chinese',
   langToggleAria: 'Switch to Chinese',
   nickname: 'Nickname',
