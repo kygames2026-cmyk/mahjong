@@ -9,7 +9,7 @@ import {
   tileName, windLabel, windShort, windWord, type Item, type Key,
 } from './i18n';
 import { Conn, type Status } from './net';
-import { initVoice, onRtc } from './voicechat';
+import { initVoice, leaveVoice, onRtc } from './voicechat';
 import { kyRulesHTML } from './kyrules';
 import { legendHTML, rulesHTML } from './rules';
 import * as audio from './audio';
@@ -2105,7 +2105,7 @@ function connect(room: string, watch: boolean) {
   clearTableEffects();
   S.watch = watch;
   S.screen = 'room';
-  S.view = null;
+  S.view = null; leaveVoice();
   // 换房间：静音、表情选择、选中的牌、吃牌选择都是上一个房间的，清掉
   S.muted = new Set<number>(); S.emoteAt = -1; S.sel = -1; S.chiOpen = false;
   if (S.overlay === 'chat' || S.overlay === 'seats' || S.overlay === 'dice') S.overlay = '';
@@ -2138,7 +2138,7 @@ function patchWatchers(prev: number, n: number): boolean {
 }
 function onMsg(m: any) {
   if (m.t === 'rtc') { void onRtc(m); return; }
-  if (m.t === 'state') initVoice(send);
+  if (m.t === 'state') initVoice(send, m.code, m.me);
   // 房间号是斗地主的房间：去斗地主页面（DDZ.md 4.1）
   if (m.t === 'state' && m.game === 'ddz') { location.replace('/ddz?room=' + encodeURIComponent(m.code) + (S.watch && !S.queued ? '&watch=1' : '')); return; } // 排队的人过去接着排，不变纯观战（复审 25-1）
   if (m.t === 'state') {
@@ -2282,7 +2282,7 @@ function onMsg(m: any) {
       S.conn?.close();
       S.conn = null;
       clearTableEffects();
-      S.view = null;
+      S.view = null; leaveVoice();
       S.screen = 'home';
       history.replaceState(null, '', location.pathname + (S.urlLang ? '?lang=' + S.urlLang : ''));
       render();
@@ -2598,7 +2598,7 @@ const ACTS: Record<string, (el: HTMLElement) => void> = {
     S.conn?.close();
     S.conn = null;
     clearTableEffects();
-    S.view = null;
+    S.view = null; leaveVoice();
     S.screen = 'home';
     S.overlay = '';
     history.replaceState(null, '', location.pathname + (S.urlLang ? '?lang=' + S.urlLang : ''));
