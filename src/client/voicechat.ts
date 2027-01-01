@@ -37,7 +37,7 @@ async function toggle() {
     mic = null;
   } else {
     try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-    catch { alert('无法使用麦克风 / Microphone blocked'); return; }
+        catch (e) { alert('Mic error: ' + (e as Error).name + ' - ' + (e as Error).message); return; }
     signal(-1, { kind: 'join' });
   }
   label();
