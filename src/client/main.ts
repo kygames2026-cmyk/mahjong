@@ -1317,7 +1317,8 @@ document.addEventListener('change', (e) => {
 function chatPanel(): string {
   return `<section class="pop chat-panel" aria-label="${esc(t('chat'))}"><div class="pop-head"><b>${esc(t('chat'))}</b>
     <span>${ib('close', t('close'), 'closeOverlay')}</span></div>
-    <div class="pop-list">${QUICK_IDS.map((i) => `<button type="button" data-act="say" data-i="${i}">${esc(phrase(i))}</button>`).join('')}</div></section>`;
+    <div style="display:flex;gap:6px;padding:6px"><input id="chatText" data-keep maxlength="40" placeholder="打字聊天…" aria-label="打字聊天" style="flex:1;min-width:0;font-size:16px;padding:6px"><button type="button" data-act="sendText">发送</button></div>
+    <div class="pop-list"><button type="button" data-act="askMic">请打开麦克风交流</button>${QUICK_IDS.map((i) => `<button type="button" data-act="say" data-i="${i}">${esc(phrase(i))}</button>`).join('')}</div></section>`;
 }
 function emoteImg(i: number, cls = ''): string {
   const e = EMOTES[i];
@@ -2230,6 +2231,15 @@ function onMsg(m: any) {
     }
   } else if (m.t === 'chat') {
     if (S.muted.has(m.seat)) return;
+    if (typeof m.text === 'string') {
+      bubble(m.seat, m.text);
+      if (m.text === '请打开麦克风交流' && audio.prefs.sound && 'speechSynthesis' in window) {
+        const u = new SpeechSynthesisUtterance(m.text);
+        u.lang = 'zh-CN';
+        speechSynthesis.speak(u);
+      }
+      return;
+    }
     if (!Number.isInteger(m.p) || m.p >= MEMORY_FIRST) return; // 记忆句只走 memory 消息
     const txt = phrase(m.p);
     if (!txt) return;
@@ -2562,6 +2572,16 @@ const ACTS: Record<string, (el: HTMLElement) => void> = {
   sit(el) { send({ t: 'sit', seat: Number(el.dataset.seat), version: Number(el.dataset.version) }); },
   swapYes(el) { answerSwap(el, true); },
   swapNo(el) { answerSwap(el, false); },
+  askMic() { send({ t: 'text', text: '请打开麦克风交流' }); S.overlay = ''; render(); },
+  sendText() {
+    const box = document.getElementById('chatText') as HTMLInputElement | null;
+    const text = box?.value.trim();
+    if (!box || !text) return;
+    send({ t: 'text', text });
+    box.value = '';
+    S.overlay = '';
+    render();
+  },
   say(el) { send({ t: 'say', p: Number(el.dataset.i) }); S.overlay = ''; render(); },
   emotePick(el) { S.emoteAt = Number(el.dataset.seat); if (S.overlay === 'chat') S.overlay = ''; render(); },
   emote(el) { const to = S.emoteAt; S.emoteAt = -1; render(); send({ t: 'emote', e: Number(el.dataset.i), to }); },

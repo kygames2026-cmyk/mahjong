@@ -161,6 +161,7 @@ export type ClientMsg =
   | { t: 'leave' }
   | { t: 'rename'; name: string }
   | { t: 'say'; p: number }
+  | { t: 'text'; text: string }
   | { t: 'emote'; e: number; to: number }
   | { t: 'avatar'; v: string };
 
@@ -579,6 +580,10 @@ export class Room {
         if (av) seat.av = av; else delete seat.av;
         this.touch(true);
         return null;
+      }
+      case 'text': {
+        const text = m.text.trim().slice(0, 40);
+        return text ? this.chat(s, { t: 'chat', seat: s, text }) : null;
       }
       case 'say': {
         if (!isQuick(m.p)) return 'noPhrase'; // 菜单里的句子（0–21 和赖子梗 25–27）

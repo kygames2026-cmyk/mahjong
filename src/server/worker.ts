@@ -616,7 +616,8 @@ export function sanitize(m: any): ClientMsg {
     case 'five': return typeof m.v === 'boolean' ? { t: 'five', v: m.v } : ({ t: 'noop' } as any); // 开关必须是真布尔：缺字段、字符串、数字不当成「关」
     case 'unauto': return { t: 'unauto' };
     case 'auto': return { t: 'auto' };
-    case 'say': return { t: 'say', p: int(m.p, 0, 100) };
+    case 'text': return { t: 'text', text: String(m.text ?? '').slice(0, 40) };
+      case 'say': return { t: 'say', p: int(m.p, 0, 100) };
     case 'emote': return { t: 'emote', e: int(m.e, 0, 100), to: int(m.to, 0, 4) };
     case 'avatar': return { t: 'avatar', v: str(m.v, 24) };
     case 'next': return { t: 'next', gid: m.gid === undefined ? undefined : str(m.gid, 64), ...(m.skipOffline === true ? { skipOffline: true as const } : {}) }; // skipOffline 只认真布尔 true，其他一律丢掉
