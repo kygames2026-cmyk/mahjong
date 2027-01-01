@@ -10,6 +10,7 @@ import {
 } from './i18n';
 import { Conn, type Status } from './net';
 import { initVoice, onRtc } from './voicechat';
+import { kyRulesHTML } from './kyrules';
 import { legendHTML, rulesHTML } from './rules';
 import * as audio from './audio';
 import { tutorialPages } from './tutorial';
@@ -1241,7 +1242,7 @@ function answerSwap(el: HTMLElement, ok: boolean) {
 function rulesSheet(): string {
   return `<div class="veil"><section class="sheet rules" role="dialog" aria-label="${esc(t('rules'))}" data-keep-scroll="rules">
     <div class="sh-head"><h2>${esc(t('rules'))}</h2><span class="head-icons">${langBtn()}${ib('close', t('close'), 'closeOverlay')}</span></div>
-    <div class="rules-body"><p><button type="button" class="btn ghost" data-act="tutOpen">${esc(t('tutOpen'))}</button></p>${lang === 'en' ? `<h2>${esc(t('legend'))}</h2>${legendHTML(!noWilds())}` : ''}${rulesHTML(S.view?.tiles === 13 ? 13 : 16, !noWilds())}</div></section></div>`;
+    <div class="rules-body"><p><button type="button" class="btn ghost" data-act="tutOpen">${esc(t('tutOpen'))}</button></p>${lang === 'en' ? `<h2>${esc(t('legend'))}</h2>${legendHTML(!noWilds())}` : ''}${S.view?.tiles === 14 ? kyRulesHTML() : ''}${rulesHTML(S.view?.tiles === 13 ? 13 : 16, !noWilds())}</div></section></div>`;
 }
 
 // ---------- 快捷语 ----------
