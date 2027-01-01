@@ -118,7 +118,7 @@ function wake(gesture: boolean) {
     flushPending();
     return;
   }
-  try { (navigator as any).audioSession && ((navigator as any).audioSession.type = 'playback'); } catch { /* 老系统没有 */ }
+  try { const a = (navigator as any).audioSession; if (a && a.type !== 'play-and-record') a.type = 'playback'; } catch { /* 老系统没有 */ }
   syncKeepAlive();
   // 放一段静音，iOS 才算真解锁
   try {

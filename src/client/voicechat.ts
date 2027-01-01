@@ -29,15 +29,20 @@ const gathered = (pc: RTCPeerConnection) => new Promise<void>((done) => {
   setTimeout(done, 3000);
 });
 
+// iOS only: the audio session must allow recording while the mic is on
+const session = (type: string) => { try { const a = (navigator as any).audioSession; if (a) a.type = type; } catch { /* older iOS */ } };
+
 async function toggle() {
   if (mic) {
     signal(-1, { kind: 'leave' });
     [...peers.keys()].forEach(drop);
     mic.getTracks().forEach((tr) => tr.stop());
     mic = null;
+    session('playback');
   } else {
+    session('play-and-record');
     try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-        catch (e) { alert('Mic error: ' + (e as Error).name + ' - ' + (e as Error).message); return; }
+        catch (e) { alert('Mic error: ' + (e as Error).name + ' - ' + (e as Error).message); session('playback'); return; }
     signal(-1, { kind: 'join' });
   }
   label();
