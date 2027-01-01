@@ -84,7 +84,7 @@ export interface RoomData {
 }
 export interface QueueEntry { pid: string; name: string; uid?: number; akey?: string }
 
-export interface ThinkReq { model: string; persona: string; user: string; n: number; tiles?: Variant; wilds?: boolean }
+export interface ThinkReq { model: string; persona: string; user: string; n: number; tiles?: 13 | 16; wilds?: boolean }
 export interface ThinkRes { reply: { a: number; why: string; whyEn: string; say: number } | null; usage: Omit<Usage, 'calls' | 'fallbacks'> | null; error?: string }
 export interface ModelEntry { id: string; label: string; paid: boolean; ready: boolean }
 
