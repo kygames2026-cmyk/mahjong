@@ -105,7 +105,7 @@ const zh = {
   payCalc: '{base} ÷ {d}',
   payLiezi: '劣子 {cap} ÷ 10',
   winnerTag: '胡',
-  g_chi: '吃', g_peng: '碰', g_mgang: '明杠', g_agang: '暗杠', g_bgang: '补杠',
+  g_chi: '吃', g_peng: '碰', g_mgang: '明杠', g_agang: '暗杠', g_wgang: '风杠', g_bgang: '补杠',
   g_chow: '顺子', g_pung: '刻子', g_pair: '将', g_flowers: '花 ×{n}', g_as: '当 {t}', g_self: '还原',
   queuedNote: '这局打完你就入座',
   joinedNote: '{name} 加入了',
@@ -343,7 +343,7 @@ const en: Record<Key, string> = {
   payCalc: '{base} ÷ {d}',
   payLiezi: 'Cap {cap} ÷ 10',
   winnerTag: 'Winner',
-  g_chi: 'Chow', g_peng: 'Pung', g_mgang: 'Kong', g_agang: 'Concealed Kong', g_bgang: 'Added Kong',
+  g_chi: 'Chow', g_peng: 'Pung', g_mgang: 'Kong', g_agang: 'Concealed Kong', g_wgang: 'Wind Kong', g_bgang: 'Added Kong',
   g_chow: 'Chow', g_pung: 'Pung', g_pair: 'Pair', g_flowers: 'Flowers ×{n}', g_as: 'as {t}', g_self: 'as itself',
   queuedNote: "You’ll join the next round",
   joinedNote: '{name} joined',
@@ -562,7 +562,7 @@ export function emoteLabel(i: number): string { const e = EMOTES[i]; return e ? 
 export interface Item { label: string; k?: string; t?: number; n?: number; why?: string; hu?: number; fan?: number }
 const ITEM: Record<string, [string, string]> = {
   'meld:peng': ['碰', 'Pung'], 'meld:chi': ['吃', 'Chow'], 'meld:mgang': ['明杠', 'Exposed kong'],
-  'meld:bgang': ['补杠', 'Added kong'], 'meld:agang': ['暗杠', 'Concealed kong'],
+  'meld:bgang': ['补杠', 'Added kong'], 'meld:agang': ['暗杠', 'Concealed kong'], 'meld:wgang': ['风杠', 'Wind kong'],
   'pung:exposed': ['明刻', 'Exposed pung'], 'pung:concealed': ['暗刻', 'Concealed pung'], pair: ['将', 'Pair'],
   flower: ['花', 'Flowers'], single: ['单吊', 'Single wait'], closed: ['嵌档', 'Middle wait'], edge: ['靠柄', 'Edge wait'],
   selfDraw: ['自摸', 'Self-draw'], pure: ['清一色', 'Full flush'], mixed: ['混一色', 'Half flush'],

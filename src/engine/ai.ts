@@ -170,6 +170,7 @@ function meldHu(m: PubMeld): number {
     case 'peng': return h ? 4 : 2;
     case 'mgang': case 'bgang': return h ? 16 : 8;
     case 'agang': return h ? 32 : 16;
+    case 'wgang': return 32;
   }
 }
 
@@ -353,6 +354,7 @@ export function think(v: View, pref: StylePref = DEFAULT_STYLE): Thought {
     // 杠：暗杠、补杠，和最好的出牌比
     let gangK = -1, gangS = -Infinity;
     for (const k of L.gangs) {
+      if (k === 34) return { action: { type: 'gang', kind: 34 }, big: ctx.big };
       let s: number;
       if (st.c[k] === 4) {
         const melds = [...st.melds, { type: 'agang' as MeldType, kind: k }];

@@ -595,7 +595,7 @@ export function sanitize(m: any): ClientMsg {
       const a = m.a ?? {};
       switch (a.type) {
         case 'discard': return { t: 'act', a: { type: 'discard', tile: int(a.tile, 0, 136) } };
-        case 'gang': return { t: 'act', a: { type: 'gang', kind: int(a.kind, 0, 34) } };
+        case 'gang': return { t: 'act', a: { type: 'gang', kind: int(a.kind, 0, 35) } };
         case 'chi': return { t: 'act', a: { type: 'chi', tiles: Array.isArray(a.tiles) ? a.tiles.slice(0, 2).map((t: unknown) => int(t, 0, 136)) : [] } };
         case 'hu': case 'peng': case 'pass': return { t: 'act', a: { type: a.type } };
       }

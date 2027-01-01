@@ -7,7 +7,7 @@ import { countsOf, isDragon, isSuit, isTerminalOrHonor, isWind, kindName, suitOf
  *  13 张有得的桌：白板顶替得原来那张牌，手里不会以白板出现；得是白板时剩下的白板是得，得还原成白板不算中发（找虫 12-13） */
 const dragonFor = (k: number, cfg: RuleConfig) => isDragon(k) || (k === WHITE && cfg.whiteIsFlower === false && cfg.wilds === false);
 
-export type MeldType = 'chi' | 'peng' | 'mgang' | 'agang' | 'bgang';
+export type MeldType = 'chi' | 'peng' | 'mgang' | 'agang' | 'bgang' | 'wgang';
 export interface MeldLite { type: MeldType; kind: number }
 
 /** label 是中文说明（日志、测试用）；界面按 k/t/n/why 用各自语言渲染 */
@@ -40,7 +40,7 @@ export function roundPoints(raw: number, cfg: RuleConfig): { points: number; lie
   return { points: r, liezi: false };
 }
 
-const meldName: Record<MeldType, string> = { chi: '吃', peng: '碰', mgang: '明杠', bgang: '明杠', agang: '暗杠' };
+const meldName: Record<MeldType, string> = { chi: '吃', peng: '碰', mgang: '明杠', bgang: '明杠', agang: '暗杠', wgang: '风杠' };
 
 function meldHu(m: MeldLite, cfg: RuleConfig): number {
   const h = isTerminalOrHonor(m.kind);
@@ -48,6 +48,7 @@ function meldHu(m: MeldLite, cfg: RuleConfig): number {
     case 'chi': return 0;
     case 'peng': return h ? cfg.hu.pungHonor : cfg.hu.pungSimple;
     case 'mgang': case 'bgang': return h ? cfg.hu.exposedKongHonor : cfg.hu.exposedKongSimple;
+    case 'wgang': return cfg.hu.concealedKongHonor;
     case 'agang': return h ? cfg.hu.concealedKongHonor : cfg.hu.concealedKongSimple;
   }
 }
@@ -115,7 +116,11 @@ function scoreOne(inp: WinInput, groups: Group[], wi: number, winSlot: number, c
     const parts: ScoreItem[] = [];
     const h = meldHu(m, cfg);
     if (h) parts.push({ hu: h, label: '' });
-    if (m.type !== 'chi') {
+    if (m.type === 'wgang') {
+      // counts as one set: no 番, and not toward 四风会齐
+      pungCount++;
+      allKinds.push(27, 28, 29, 30);
+    } else if (m.type !== 'chi') {
       pungCount++;
       parts.push(...pungFan(m.kind, inp.seatWind, cfg));
       if (isWind(m.kind)) windSet.add(m.kind);

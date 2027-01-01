@@ -238,6 +238,8 @@ export function legal(g: Game, seat: number): Legal {
     if (g.wall.length > g.rules.reserveTiles) {
       const { c } = handCounts(g, seat);
       for (let k = 0; k < KINDS; k++) if (c[k] === 4) L.gangs.push(k);
+      // 34 = wind kong (27-30 are East, South, West, North)
+      if (g.rules.windKong && [27, 28, 29, 30].every((k) => c[k] >= 1)) L.gangs.push(34);
       // 补杠是碰了以后摸到第四张：刚碰完、吃完还没摸牌就不能补（dir1 P1-06）
       if (g.drawn >= 0) for (const m of pl.melds) if (m.type === 'peng' && c[m.kind] >= 1) L.gangs.push(m.kind);
     }
@@ -432,6 +434,13 @@ function doSelfGang(g: Game, seat: number, kind: number): string | null {
   const peng = pl.melds.find((m) => m.type === 'peng' && m.kind === kind);
   g.seq++;
   g.firstTurn = false;
+  if (kind === 34) {
+    const t = [27, 28, 29, 30].map((k) => takeReal(g, seat, k, 1)[0]);
+    pl.melds.push({ type: 'wgang', kind: 27, tiles: t, from: -1, claimed: -1 });
+    ev(g, { type: 'bgang', seat, kind: 27 });
+    draw(g, seat, true, true);
+    return null;
+  }
   if (realCount(g, seat, kind) === 4) {
     const t = takeReal(g, seat, kind, 4);
     pl.melds.push({ type: 'agang', kind, tiles: t, from: -1, claimed: -1 });

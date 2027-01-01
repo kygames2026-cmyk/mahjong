@@ -35,7 +35,7 @@ export function personaPrompt(persona: string, wilds = true): string {
 
 const SEAT_NAME = ['东', '南', '西', '北'];
 const meldText = (m: Meld) => {
-  const name = { chi: '吃', peng: '碰', mgang: '明杠', bgang: '明杠', agang: '暗杠' }[m.type];
+  const name = { chi: '吃', peng: '碰', mgang: '明杠', bgang: '明杠', agang: '暗杠', wgang: '风杠' }[m.type];
   if (m.type === 'chi') return `${name} ${kindName(m.kind)}${kindName(m.kind + 1)}${kindName(m.kind + 2)}`;
   return `${name} ${kindName(m.kind)}`;
 };
@@ -47,7 +47,7 @@ export function choicesFor(g: Game, seat: number): Choice[] {
   const L = legal(g, seat);
   const out: Choice[] = [];
   if (g.phase === 'play' && g.turn === seat) {
-    for (const k of L.gangs) out.push({ action: { type: 'gang', kind: k }, label: `杠 ${kindName(k)}` });
+    for (const k of L.gangs) out.push({ action: { type: 'gang', kind: k }, label: `杠 ${k === 34 ? '东南西北' : kindName(k)}` });
     const seen = new Set<number>();
     for (const t of L.discard) {
       const k = kindOf(t);

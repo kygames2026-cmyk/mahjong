@@ -92,7 +92,7 @@ export function anchorOf(it: Item, col: 'hu' | 'fan'): string {
     return F[k] ?? '';
   }
   const H: Record<string, string> = {
-    'meld:peng': 'hu-pung', 'pung:exposed': 'hu-pung', 'pung:concealed': 'hu-cpung', 'meld:mgang': 'hu-kong', 'meld:bgang': 'hu-kong', 'meld:agang': 'hu-ckong',
+    'meld:peng': 'hu-pung', 'pung:exposed': 'hu-pung', 'pung:concealed': 'hu-cpung', 'meld:mgang': 'hu-kong', 'meld:bgang': 'hu-kong', 'meld:agang': 'hu-ckong', 'meld:wgang': 'hu-ckong',
     flower: 'hu-flower', single: 'hu-single', closed: 'hu-closed', edge: 'hu-edge', selfDraw: 'hu-selfdraw', allPungs: 'hu-allpungs', base: 'hu-base',
   };
   if (k === 'pair') return it.why === 'seatWind' ? 'hu-pair-seat' : 'hu-pair-dragon';

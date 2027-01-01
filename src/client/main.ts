@@ -781,7 +781,7 @@ function actions(): string {
   // 自己回合：胡、杠（出牌直接点牌）
   if (g.phase === 'play' && g.turn === S.view.me) {
     if (S.dismissed === g.seq || (!L.hu && !L.gangs.length)) return '';
-    const gangs = L.gangs.map((k: number) => btn('gang', 'gang', false, `data-kind="${k}"`, t('gangAria', { tile: tileName(k) }), L.gangs.length > 1 ? tileName(k) : '')).join('');
+    const gangs = L.gangs.map((k: number) => btn('gang', 'gang', false, `data-kind="${k}"`, t('gangAria', { tile: k === 34 ? '东南西北' : tileName(k) }), L.gangs.length > 1 ? (k === 34 ? '东南西北' : tileName(k)) : '')).join('');
     return `<div class="actions" role="group">${gangs}${L.hu ? btn('hu', 'hu', true) : ''}${btn('pass', 'dismiss')}</div>`;
   }
   const C = L.claim;
