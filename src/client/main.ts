@@ -9,6 +9,7 @@ import {
   tileName, windLabel, windShort, windWord, type Item, type Key,
 } from './i18n';
 import { Conn, type Status } from './net';
+import { initVoice, onRtc } from './voicechat';
 import { legendHTML, rulesHTML } from './rules';
 import * as audio from './audio';
 import { tutorialPages } from './tutorial';
@@ -2134,6 +2135,8 @@ function patchWatchers(prev: number, n: number): boolean {
   return true;
 }
 function onMsg(m: any) {
+  if (m.t === 'rtc') { void onRtc(m); return; }
+  if (m.t === 'state') initVoice(send);
   // 房间号是斗地主的房间：去斗地主页面（DDZ.md 4.1）
   if (m.t === 'state' && m.game === 'ddz') { location.replace('/ddz?room=' + encodeURIComponent(m.code) + (S.watch && !S.queued ? '&watch=1' : '')); return; } // 排队的人过去接着排，不变纯观战（复审 25-1）
   if (m.t === 'state') {

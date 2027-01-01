@@ -153,6 +153,7 @@ export type ClientMsg =
   | { t: 'tiles'; v: Variant }
   | { t: 'wilds'; v: boolean }
   | { t: 'ting'; v: boolean }
+  | { t: 'rtc'; to: number; d: { kind: string; sdp?: string } }
   | { t: 'five'; v: boolean }
   | { t: 'unauto' }
   | { t: 'auto' }
@@ -348,6 +349,12 @@ export class Room {
   }
 
   handle(pid: string, m: ClientMsg): string | null {
+    if (m.t === 'rtc') { // voice chat: pass on to the other seated players
+      const from = this.seatOf(pid);
+      if (from < 0) return null;
+      this.d.seats.forEach((x, i) => { if (x && !x.bot && x.online && i !== from && (m.to === -1 || m.to === i)) this.io.send(x.pid, JSON.stringify({ t: 'rtc', from, d: m.d })); });
+      return null;
+    }
     const s = this.seatOf(pid);
     if (s < 0) return 'notInRoom';
     const seat = this.d.seats[s]!;

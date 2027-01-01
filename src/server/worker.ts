@@ -488,7 +488,7 @@ export class Shard extends DurableObject<Env> {
   async webSocketMessage(ws: WebSocket, msg: string | ArrayBuffer) {
     const a = ws.deserializeAttachment() as Att | null;
     if (!a || a.watch) return; // 观战不能有任何操作
-    if (typeof msg !== 'string' || msg.length > 2048) return;
+    if (typeof msg !== 'string' || msg.length > (msg.startsWith('{"t":"rtc"') ? 20000 : 2048)) return;
     // 每个连接每秒最多 20 条
     const now = Date.now();
     const r = this.rate.get(ws) ?? { t: now, n: 0 };
@@ -611,6 +611,7 @@ export function sanitize(m: any): ClientMsg {
     case 'pace': return { t: 'pace', v: str(m.v, 10) as 'slow' | 'normal' | 'fast' };
     case 'tiles': return { t: 'tiles', v: int(m.v, 0, 100) as 13 | 16 };
     case 'ting': return { t: 'ting', v: m.v === true };
+      case 'rtc': return { t: 'rtc', to: Number(m.to), d: { kind: String(m.d?.kind), sdp: typeof m.d?.sdp === 'string' ? m.d.sdp : undefined } };
       case 'wilds': return { t: 'wilds', v: m.v === true };
     case 'five': return typeof m.v === 'boolean' ? { t: 'five', v: m.v } : ({ t: 'noop' } as any); // 开关必须是真布尔：缺字段、字符串、数字不当成「关」
     case 'unauto': return { t: 'unauto' };
