@@ -86,18 +86,54 @@ export const DEFAULT_RULES: RuleConfig = {
   whiteIsFlower: true,
 };
 
+export const KY_RULES: RuleConfig = {
+  handSize: 13,
+  wilds: true,           // jokers
+  noWildsFan: 0,
+  reserveTiles: 16,      // draw game when this many tiles remain
+  baseHu: 10,            // winner's base points
+  roundTo: 10,
+  hu: {
+    pungSimple: 2, pungHonor: 4,
+    concealedPungSimple: 4, concealedPungHonor: 8,
+    exposedKongSimple: 8, exposedKongHonor: 16,
+    concealedKongSimple: 16, concealedKongHonor: 32,
+    pairSeatWind: 2, pairDragon: 2,
+    flower: 4,
+    singleWait: 2, selfDraw: 2, closedWait: 2, edgeWait: 2,
+    allPungs: 2,
+  },
+  fan: {                 // multiplier levels
+    flower: 1, seatWindPung: 1, dragonPung: 1,
+    pureSuit: 3, mixedSuit: 1, pingHu: 1,
+    wildCount: { 0: 1, 1: 0, 2: 1, 3: 2, 4: 2 },
+    wildNatural: 1,
+    kongBloom: 1, robKong: 1, lastTile: 1, bigHook: 1, selfDrawWild: 1,
+    fourWinds: 13,
+  },
+  discardPungIsExposed: true,
+  loserCountsConcealed: true,
+  loserWild3: { hu: 8, fan: 2 },
+  rengDanStep: 5,        // dealer streak bonus
+  canDiscardWild: false,
+  capPoints: 400,        // maximum points
+  pointDivisor: 10,
+  whiteIsFlower: false,
+};
+
 /** 封顶牌点（旧存档的规则没有 capPoints，按默认） */
 export const capOf = (r: Pick<RuleConfig, 'capPoints'>): number => r.capPoints ?? DEFAULT_RULES.capPoints!;
 /** 牌点除以几才是钱（旧存档的规则没有 pointDivisor，按默认 10；旧的 moneyDivisor 不认） */
 export const divOf = (r: Pick<RuleConfig, 'pointDivisor'>): number => r.pointDivisor ?? DEFAULT_RULES.pointDivisor!;
 
 /** 牌数版本：16 张（椒江，默认）或 13 张（快速，RULES.md 第 6 节）。只改起手张数，其余规则全一样 */
-export type Variant = 16 | 13;
-export const VARIANTS: Variant[] = [16, 13];
+export type Variant = 16 | 13 | 14;
+export const VARIANTS: Variant[] = [16, 13, 14];
 /** 房间设置 → 这一局的规则：张数（16/13）和有没有得（RULES.md 6、7）互不影响，共 4 种组合 */
 export function rulesFor(v: Variant | undefined, base: RuleConfig = DEFAULT_RULES, wilds = true): RuleConfig {
   let r = base;
   if (v === 13) r = { ...r, handSize: 13, whiteIsFlower: false }; // 13 张版白板不当花（RULES.md 6，v2）
+  if (v === 14) r = KY_RULES;
   if (!wilds) r = { ...r, wilds: false };
   return r;
 }
