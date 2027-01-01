@@ -1469,7 +1469,7 @@ function noteEvents(m: any) {
         audio.say(lang, voiceOf(e.seat), 't-' + code(k), tileName(k), femaleSeat(e.seat));
       }
     }
-    else if (e.type === 'ting') toast(`${nameOf(e.seat)} 听牌！`);
+    else if (e.type === 'ting') tingCall(e.seat);
     else if (CALL[e.type]) {
       pend.pop = e.seat;
       // 吃、碰、明杠拿走的是牌河里刚打的那张：记下它现在的位置，重画后让它飞进亮牌里（不然像是凭空没了）
@@ -1509,6 +1509,27 @@ function diceFlash(g: any) {
   setTimeout(() => el.classList.add('out'), 1500);
   setTimeout(() => el.remove(), 1850);
   for (let i = 0; i < 4; i++) setTimeout(() => { if (el.isConnected) audio.clack(0.45); }, i * 70);
+}
+function tingCall(seat: number) {
+  document.querySelectorAll('.callout').forEach((x) => x.remove());
+  const el = document.createElement('div');
+  el.className = 'callout k-peng big';
+  el.setAttribute('role', 'status');
+  el.innerHTML = `<div class="co-ring" aria-hidden="true"></div><div class="co-word">听牌</div><div class="co-who">${esc(windLabel(windOf(seat)) + ' · ' + nameOf(seat))}</div>`;
+  document.body.appendChild(el);
+  const b = $('.board');
+  const c = b ? center(b) : { x: innerWidth / 2, y: innerHeight / 2 };
+  el.style.left = c.x + 'px';
+  el.style.top = c.y + 'px';
+  setTimeout(() => el.classList.add('out'), 2200);
+  setTimeout(() => el.remove(), 2600);
+  // the phone or browser reads the word aloud
+  if (audio.prefs.sound && 'speechSynthesis' in window) {
+    const say = new SpeechSynthesisUtterance('听牌');
+    say.lang = 'zh-CN';
+    speechSynthesis.cancel();
+    speechSynthesis.speak(say);
+  }
 }
 function callout(type: string, seat: number, g: any) {
   document.querySelectorAll('.callout').forEach((x) => x.remove());
