@@ -1,3 +1,4 @@
+import { waitKinds } from './waits';
 // 一局牌的状态机：发牌、补花、翻得、摸打、吃碰杠胡、抢杠、流局、结算
 import { DEFAULT_RULES, type RuleConfig } from './config';
 import { canHuCounts, type Group } from './hu';
@@ -87,6 +88,7 @@ export interface Game {
   rob: { seat: number; tile: number; kind: number } | null;
   result: HandResult | null;
   events: GameEvent[];
+  tingTold?: boolean[];
   /** 掷骰开口：庄家掷 dice，数到 countSeat，那家再掷 dice2，在他门前数 dice 和 + dice2 和 墩开口 */
   dice: { d1: number[]; countSeat: number; d2: number[]; openStack: number };
   /** 从牌墙头、尾各拿走了几张（画牌墙用） */
@@ -304,6 +306,10 @@ function doDiscard(g: Game, seat: number, tile: number): string | null {
   g.firstTurn = false;
   g.seq++;
   ev(g, { type: 'discard', seat, tile });
+  if (g.rules.announceTing && !g.tingTold?.[seat] && waitKinds(pl.hand, g.deKind, g.flowerKind, g.whiteAs).length) {
+    (g.tingTold ??= [])[seat] = true;
+    ev(g, { type: 'ting', seat });
+  }
   // 牌墙已到流局线（摸最后一张的人没自摸）：直接流局，不再给别人点炮、吃碰（RULES 第 4 节，dir1 P0-03）
   if (g.wall.length <= g.rules.reserveTiles) { endDraw(g); return null; }
   const kind = kindAs(g, tile);

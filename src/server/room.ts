@@ -71,6 +71,7 @@ export interface RoomData {
   tiles?: Variant;
   /** 有没有得（赖子），默认有；false = 无赖子版（RULES.md 7）。和张数互不影响，一局中间不能换 */
   wilds?: boolean;
+  ting?: boolean;
   /** 这一局的唯一编号（记战绩去重用） */
   gid?: string;
   /** 局中（或四个真人坐满时）进来的人：先观战排队，有电脑座位或空位时入座（老大 12-12） */
@@ -151,6 +152,7 @@ export type ClientMsg =
   | { t: 'pace'; v: Pace }
   | { t: 'tiles'; v: Variant }
   | { t: 'wilds'; v: boolean }
+  | { t: 'ting'; v: boolean }
   | { t: 'five'; v: boolean }
   | { t: 'unauto' }
   | { t: 'auto' }
@@ -462,6 +464,14 @@ export class Room {
         if (!VARIANTS.includes(m.v)) return 'unknown';
         if (this.d.stage === 'playing') return 'notDuringHand';
         this.d.tiles = m.v;
+        this.touch(true);
+        return null;
+      }
+      case 'ting': {
+        if (!this.isHost(pid)) return 'hostOnly';
+        if (typeof m.v !== 'boolean') return 'unknown';
+        if (this.d.stage === 'playing') return 'notDuringHand';
+        this.d.ting = m.v;
         this.touch(true);
         return null;
       }
@@ -813,6 +823,7 @@ export class Room {
     beginStreak(this.d);
     if (this.d.five) this.d.fs = fiveBegin(this.d.fs, this.d.seats); // 打满五局的在这里清零开新赛；作废重发不清
     this.d.game = newGame(this.d.dealer, this.io.rnd, rulesFor(this.d.tiles, this.rules, this.d.wilds !== false));
+    if (this.d.tiles === 14 && this.d.ting) this.d.game.rules = { ...this.d.game.rules, announceTing: true };
     this.d.gid = `${this.d.code}-${this.io.now()}-${this.d.handNo}`;
     this.d.stage = 'playing';
     if (!aborted) this.d.handNo++;
@@ -1316,7 +1327,7 @@ export class Room {
       stage: d.stage, handNo: d.handNo, gid: d.gid, dealer: d.dealer, ready: d.ready,
       // 房间历史前端不用，不发；模型目录只在准备、结算时发（打牌中不能换电脑，前端记着上一次的）（dir4 P2-05）
       watchers: ctx?.watchers ?? this.io.watchers(),
-      aiUnlocked: !watcher && !!d.aiUnlocked, models: watcher || d.stage === 'playing' ? undefined : models, pace: d.pace ?? 'slow', tiles: d.tiles ?? 16, wilds: d.wilds !== false, ...streakView(d, this.rules),
+      aiUnlocked: !watcher && !!d.aiUnlocked, models: watcher || d.stage === 'playing' ? undefined : models, pace: d.pace ?? 'slow', tiles: d.tiles ?? 16, wilds: d.wilds !== false, ting: d.ting === true, ...streakView(d, this.rules),
       ...(d.five ? { five: fiveView(d.fs, d.stage === 'result', watcher || !d.seats[me] ? null : fiveId(d.seats[me]!)) } : {}),
       // 结算页显示上一局实际坐着的人（顶替进来的新人不算这局的付款人）
       // 单人局干等：离作废还剩多少（前端剩 1 分钟时提醒一次）

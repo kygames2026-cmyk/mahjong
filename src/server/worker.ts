@@ -610,7 +610,8 @@ export function sanitize(m: any): ClientMsg {
     case 'rename': return { t: 'rename', name: str(m.name, 40) };
     case 'pace': return { t: 'pace', v: str(m.v, 10) as 'slow' | 'normal' | 'fast' };
     case 'tiles': return { t: 'tiles', v: int(m.v, 0, 100) as 13 | 16 };
-    case 'wilds': return { t: 'wilds', v: m.v === true };
+    case 'ting': return { t: 'ting', v: m.v === true };
+      case 'wilds': return { t: 'wilds', v: m.v === true };
     case 'five': return typeof m.v === 'boolean' ? { t: 'five', v: m.v } : ({ t: 'noop' } as any); // 开关必须是真布尔：缺字段、字符串、数字不当成「关」
     case 'unauto': return { t: 'unauto' };
     case 'auto': return { t: 'auto' };

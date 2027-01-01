@@ -913,6 +913,10 @@ function seatsPanel(): string {
     ? `<button type="button" class="seg${wOn === on ? ' on' : ''}" data-act="wilds" data-v="${on ? 1 : 0}" aria-pressed="${wOn === on}">${esc(t(on ? 'wilds_on' : 'wilds_off'))}</button>`
     : wOn === on ? `<b>${esc(t(on ? 'wilds_on' : 'wilds_off'))}</b>` : '').join('');
   const wildsRow = `<div class="pace-row"><span class="muted">${esc(t('wildsOpt'))}</span><span class="segs" role="group" aria-label="${esc(t('wildsOpt'))}">${wl}</span></div>`;
+  const tingOn = v.ting === true;
+  const tingRow = v.tiles !== 14 ? '' : `<div class="pace-row"><span class="muted">听牌提示</span><span class="segs">${tilesEdit
+    ? ([true, false] as const).map((on) => `<button type="button" class="seg${tingOn === on ? ' on' : ''}" data-act="ting" data-v="${on ? 1 : 0}">${on ? 'On' : 'Off'}</button>`).join('')
+    : `<b>${tingOn ? 'On' : 'Off'}</b>`}</span></div>`;
   const canStart = host && inLobby;
   const fill = canStart && v.seats.includes(null);
   const roomCode = `<h2><span>${esc(t('room', { code: '' }))}</span>${esc(v.code)}</h2>${v.watchers ? `<span class="watching">${svg('eye')}<b class="num">${v.watchers}</b></span>` : ''}`;
@@ -925,7 +929,7 @@ function seatsPanel(): string {
       ${qrPanel(link(false), v.code)}
       <div class="seat-list">${canStart ? `<h3 class="seat-title">${fill ? `<span class="seat-ready">${esc(t('emptyAuto'))}</span>` : ''}<span>${esc(t('seatOptions'))}</span></h3>` : ''}${rows}</div>
       <div class="lobby-options">
-        ${inLobby ? `<button type="button" class="theme-entry" data-act="themeSettings">${svg('gear')}<span>${esc(t('themeEntry'))}</span></button>` : ''}${tilesRow}${wildsRow}${paceRow}${fiveSeg(v, host && inLobby)}${unlock}</div>
+        ${inLobby ? `<button type="button" class="theme-entry" data-act="themeSettings">${svg('gear')}<span>${esc(t('themeEntry'))}</span></button>` : ''}${tilesRow}${wildsRow}${tingRow}${paceRow}${fiveSeg(v, host && inLobby)}${unlock}</div>
     </div>
     <div class="sh-foot" data-key="lobby-foot">${canStart ? roomCode : ''}${links}${inLobby && !host ? `<span class="muted">${esc(t('waitHost'))}</span>` : ''}</div></section></div>`;
 }
@@ -1465,6 +1469,7 @@ function noteEvents(m: any) {
         audio.say(lang, voiceOf(e.seat), 't-' + code(k), tileName(k), femaleSeat(e.seat));
       }
     }
+    else if (e.type === 'ting') toast(`${nameOf(e.seat)} 听牌！`);
     else if (CALL[e.type]) {
       pend.pop = e.seat;
       // 吃、碰、明杠拿走的是牌河里刚打的那张：记下它现在的位置，重画后让它飞进亮牌里（不然像是凭空没了）
@@ -2391,6 +2396,7 @@ const ACTS: Record<string, (el: HTMLElement) => void> = {
   },
   pace(el) { send({ t: 'pace', v: el.dataset.v }); },
   tiles(el) { send({ t: 'tiles', v: Number(el.dataset.v) }); },
+  ting(el) { send({ t: 'ting', v: el.dataset.v === '1' }); },
   wilds(el) { send({ t: 'wilds', v: el.dataset.v === '1' }); },
   lang() {
     setLang(lang === 'zh' ? 'en' : 'zh', true);

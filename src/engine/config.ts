@@ -1,5 +1,6 @@
 // 所有规则数值都在这里（RULES.md 第 1–5 节），改规则只改这里。
 export interface RuleConfig {
+  announceTing?: boolean; // tell the table when a player is waiting to win
   windKong?: boolean; // 东南西北 as one kong
   handSize: number; // 起手张数（庄家多 1）
   /** 有没有得（赖子）。false = 无赖子版（RULES.md 7）：不翻得、白板固定当花、跟得有关的番和胡都不算 */
