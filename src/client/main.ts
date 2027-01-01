@@ -568,7 +568,7 @@ function home(): string {
     <div class="hero">${games}<h1 class="logo-h wordmark">${logo}</h1>
       <form class="acts" onsubmit="return false">
         ${acts}
-      </form></div>${room ? '' : howtoCard(lang)}</div>`;
+      </form></div>${room ? '' : howtoCard(lang)}${room ? '' : `<div class="ky-home" style="margin:12px auto;max-width:480px;max-height:35vh;overflow:auto;padding:4px 14px;border-radius:12px;background:#000b;color:#fff;text-align:left">${kyRulesHTML()}</div>`}</div>`;
 }
 
 // ---------- 牌桌 ----------
@@ -1242,7 +1242,7 @@ function answerSwap(el: HTMLElement, ok: boolean) {
 function rulesSheet(): string {
   return `<div class="veil"><section class="sheet rules" role="dialog" aria-label="${esc(t('rules'))}" data-keep-scroll="rules">
     <div class="sh-head"><h2>${esc(t('rules'))}</h2><span class="head-icons">${langBtn()}${ib('close', t('close'), 'closeOverlay')}</span></div>
-    <div class="rules-body"><p><button type="button" class="btn ghost" data-act="tutOpen">${esc(t('tutOpen'))}</button></p>${lang === 'en' ? `<h2>${esc(t('legend'))}</h2>${legendHTML(!noWilds())}` : ''}${S.view?.tiles === 14 ? kyRulesHTML() : ''}${rulesHTML(S.view?.tiles === 13 ? 13 : 16, !noWilds())}</div></section></div>`;
+    <div class="rules-body">${!S.view || S.view.tiles === 14 ? kyRulesHTML() : ''}<p><button type="button" class="btn ghost" data-act="tutOpen">${esc(t('tutOpen'))}</button></p>${lang === 'en' ? `<h2>${esc(t('legend'))}</h2>${legendHTML(!noWilds())}` : ''}${rulesHTML(S.view?.tiles === 13 ? 13 : 16, !noWilds())}</div></section></div>`;
 }
 
 // ---------- 快捷语 ----------
