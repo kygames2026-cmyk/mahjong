@@ -515,3 +515,13 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener?.('pageshow', foreground);
 window.addEventListener?.('focus', foreground);
+
+// iOS only speaks after speech has been started by a tap
+function unlockSpeech() {
+  const u = new SpeechSynthesisUtterance(' ');
+  u.volume = 0;
+  speechSynthesis.speak(u);
+}
+if (typeof window !== 'undefined' && typeof document !== 'undefined' && 'speechSynthesis' in window) {
+  document.addEventListener('click', unlockSpeech, { once: true, capture: true });
+}
