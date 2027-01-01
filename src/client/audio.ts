@@ -338,6 +338,15 @@ export async function sayMany(lang: Lang, voice: string, parts: { key: string; t
   } finally { if (gen === voiceGen) phraseLoadingUntil = 0; }
   if (!prefs.sound || gen !== voiceGen || Date.now() - askedAt >= PENDING_MS) return;
   const have = bufs.filter((b): b is AudioBuffer => !!b);
+  // no recording: let the device read the words aloud
+  if (!have.length && 'speechSynthesis' in window) {
+    const words = new SpeechSynthesisUtterance(parts.map((x) => x.text).join(' '));
+    words.lang = lang === 'zh' ? 'zh-CN' : 'en-US';
+    words.rate = 1.1;
+    if (!tileOnly) speechSynthesis.cancel(); // calls cut in, tile names wait their turn
+    speechSynthesis.speak(words);
+    return;
+  }
   if (!have.length || !sfxBus) return;
   // 等待网络期间可能重建了输出，最新的有效录音交给当前通道。
   const c = ctx;
