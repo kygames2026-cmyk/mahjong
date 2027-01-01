@@ -833,7 +833,7 @@ function header(turn: number[]): string {
   const wall = g ? `<span class="wallc" title="${esc(t('wallTitle'))}" aria-label="${esc(t('wallAria', { n: g.wallLeft }))}">${svg('wall')}<b class="num">${g.wallLeft}</b></span>` : '';
   const deLbl = g ? t('wildIs', { tile: tileName(g.deKind) }) : '';
   const de = g && g.deKind >= 0 ? `<span class="dehd" title="${esc(deLbl)}" aria-label="${esc(deLbl)}">${T(g.deTile, 'nod')}<b>${lang === 'zh' ? '得<i>·</i>赖' : 'Wild'}</b></span>` : '';
-  const room = `<div class="room"><b>${esc(fiveOn(v) ? fiveHandLabel(v) : t('hand', { n: Math.max(1, v.handNo) }))}</b><span class="vtag" title="${esc(t(v.tiles === 13 ? 'tiles_13' : 'tiles_16'))}">${esc(t('tilesTag', { n: v.tiles === 13 ? 13 : 16 }))}</span>${noWilds() ? `<span class="vtag nw">${esc(t('noWildsTag'))}</span>` : ''}${headerRengDan(v)}${de}<span class="code">${esc(t('room', { code: v.code }))}</span>${wall}${watchBadge}</div>`;
+  const room = `<div class="room"><b>${esc(fiveOn(v) ? fiveHandLabel(v) : t('hand', { n: Math.max(1, v.handNo) }))}</b><span class="vtag" title="${esc(t(('tiles_' + v.tiles) as Key))}">${esc(t('tilesTag', { n: v.tiles === 16 ? 16 : 13 }))}</span>${noWilds() ? `<span class="vtag nw">${esc(t('noWildsTag'))}</span>` : ''}${headerRengDan(v)}${de}<span class="code">${esc(t('room', { code: v.code }))}</span>${wall}${watchBadge}</div>`;
   if (root.dataset.orient === 'portrait' || root.dataset.split === '1') return `<header class="top">${room}${icons}</header>${v.game ? oppTop(turn) : ''}`;
   return `<header class="top">${room}${v.game ? oppTop(turn) : '<div class="spacer"></div>'}${icons}</header>`;
 }
@@ -904,7 +904,7 @@ function seatsPanel(): string {
   const paceRow = `<div class="pace-row"><span class="muted">${esc(t('pace'))}</span><span class="segs" role="group" aria-label="${esc(t('pace'))}">${pace}</span></div>`;
   // 牌数版本：房主在局与局之间能换（RULES.md 6）
   const tilesEdit = host && v.stage !== 'playing';
-  const tl = ([16, 13] as const).map((n) => tilesEdit
+  const tl = ([16, 13, 14] as const).map((n) => tilesEdit
     ? `<button type="button" class="seg${v.tiles === n ? ' on' : ''}" data-act="tiles" data-v="${n}" aria-pressed="${v.tiles === n}">${esc(t(('tiles_' + n) as Key))}</button>`
     : v.tiles === n ? `<b>${esc(t(('tiles_' + n) as Key))}</b>` : '').join('');
   const tilesRow = `<div class="pace-row"><span class="muted">${esc(t('tilesOpt'))}</span><span class="segs" role="group" aria-label="${esc(t('tilesOpt'))}">${tl}</span></div>`;
@@ -978,7 +978,7 @@ function diceSheet(): string {
     esc(t('diceCount', { n, wind: cw })),
     `<span class="dice">${DIE[d.d2[0] - 1]}${DIE[d.d2[1] - 1]}</span>${esc(t('diceSecond', { wind: cw, a: d.d2[0], b: d.d2[1], s: s2 }))}`,
     esc(t('diceOpen', { wind: cw, n, s: s2, t: n + s2 })),
-    esc(t(S.view.tiles === 13 ? 'diceDeal13' : 'diceDeal')),
+    esc(t(S.view.tiles !== 16 ? 'diceDeal13' : 'diceDeal')),
     g.deTile >= 0 ? `${esc(t('diceDe'))} ${T(g.deTile, 'nod')}` : esc(t('diceNoWilds')),
     flowerK >= 0 ? esc(t('diceFlower', { flower: tileName(flowerK) })) : (g.whiteAs ?? -1) >= 0 ? esc(whiteAsLabel(g.whiteAs)) : esc(t('diceNoFlower')),
   ];
@@ -995,7 +995,7 @@ function tutSheet(): string {
     const src = `${tileBase}${code(k)}.svg`;
     return `<span class="t nod"><img src="${src}" alt="${esc(tileName(k))}" draggable="false">${labelHtml(k)}${wildAt.includes(i) ? '<i class="de" aria-hidden="true"></i>' : ''}</span>`;
   }).join('')}</span>`;
-  const pages = tutorialPages(lang, row, S.view?.tiles === 13 ? 13 : 16, !noWilds());
+  const pages = tutorialPages(lang, row, (S.view?.tiles ?? 16) === 16 ? 16 : 13, !noWilds());
   const i = Math.max(0, Math.min(S.tut, pages.length - 1));
   const p = pages[i];
   const last = i === pages.length - 1;
